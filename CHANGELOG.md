@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2
+
+- Added Silver Tabby to Cats, with a striped tail and a seated over-the-shoulder pose. Existing pet and preset IDs are unchanged.
+
 ## 3.0.1
 
 - The macOS and Windows interface is now in English, including the tray menu, playground guide, pet names, speech bubbles and error messages.

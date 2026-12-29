@@ -100,7 +100,8 @@ export function artist(c, pet, custom) {
     ink = 0x382329,
     cream = 0xfff4d9,
     gold = 0xffc24a,
-    sheep = pet === Pet.sheep;
+    sheep = pet === Pet.sheep,
+    tabby = pet === Pet.silverTabby;
   const passes = style.outlined ? [true, false] : [false];
   let voice;
   function group(x, y, angle, sx, sy, fn) {
@@ -210,6 +211,209 @@ export function artist(c, pet, custom) {
     ]);
   }
 
+  // The tabby has a rounder head with small, soft ears. Keep the mask and
+  // markings in head space so they turn with the face in every pose.
+  function tabbyHead(move, outline, front, rear) {
+    const shape = bezier(vec(-21, 0), [
+      [-21, -4, -20, -7, -18, -10],
+      [-19, -17, -21, -24, -16, -23],
+      [-12, -22, -9, -20, -7, -17],
+      [-3, -18, 3, -18, 8, -16],
+      [14, -21, 20, -22, 20, -17],
+      [20, -13, 19, -10, 18, -8],
+      [21, -4, 22, 0, 21, 4],
+      [20, 14, 10, 18, 0, 18],
+      [-11, 18, -22, 13, -21, 0],
+    ]);
+    paint(shape, outline, coat);
+    if (outline) return;
+    const dark = 0x302928,
+      bib = 0xf6eee3;
+    const turn = (1 - front) * (voice ? 0 : 1);
+    const cx = -8 * turn;
+    c.save();
+    c.clip(shape);
+    if (!rear || voice) {
+      for (const s of [-1, 1]) {
+        group(s * 13, -11, 0.13, s, 1, () => {
+          solid(
+            bezier(vec(-3, -3), [
+              [1, -7, 5, -10, 5, -7],
+              [5, -4, 4, -1, 3, 2],
+              [2, -1, 0, -2, -3, -3],
+            ]),
+            accent,
+          );
+          polygon([0, -3, 4, -6.5, 2.8, 0], 0xe4b5ad);
+        });
+      }
+      oval(cx, 13, 39, 15, bib);
+    }
+    for (const s of [-1, 1]) {
+      group(cx * 0.46, -17, 0, s * 0.88, 1, () => {
+        solid(
+          bezier(vec(1, -2), [
+            [1, 1, 2, 5, 0, 10],
+            [3, 8, 5, 2, 5, -2],
+          ]),
+          accent,
+        );
+        solid(
+          bezier(vec(7, -1), [
+            [6, 3, 5, 6, 4, 9],
+            [8, 7, 9, 4, 10, 0],
+          ]),
+          accent,
+        );
+      });
+      group(0, 0, 0, s, 1, () => {
+        solid(
+          bezier(vec(22, -3), [
+            [17, 0, 16, 2, 15, 4],
+            [18, 3, 21, 2, 23, 1],
+          ]),
+          accent,
+        );
+        solid(
+          bezier(vec(22, 4), [
+            [19, 5, 17, 6, 14, 8],
+            [17, 8, 21, 8, 23, 7],
+          ]),
+          accent,
+        );
+      });
+    }
+    c.restore();
+    if (rear && !voice) return;
+    for (const s of [-1, 1]) {
+      const far = s < 0;
+      group(
+        cx + s * (8.2 - 1.4 * turn),
+        2 + s * turn,
+        0,
+        far ? 1 - 0.48 * turn : 1,
+        1,
+        () => {
+          if (move === Move.dizzy) {
+            line([-2.5, -2.5, 2.5, 2.5], dark, 1.7);
+            line([-2.5, 2.5, 2.5, -2.5], dark, 1.7);
+          } else if (voice || move === Move.dance || move === Move.sleep) {
+            line(
+              [-4, 0, 0, move === Move.sleep ? 3.5 : -4, 4, 0],
+              dark,
+              1.7,
+              true,
+            );
+          } else {
+            oval(0, 0, 10.5, 11, style.eye, dark, 1.15);
+            oval(-0.5 * turn, -0.6, 8.4, 9, 0x1e191b);
+            oval(-1.8, -2.5, 2.5, 2.5, 0xffffff);
+            oval(1.8, 1, 1, 1, 0xf9e8cd);
+          }
+        },
+      );
+    }
+    group(cx, 8, 0, 1, 1, () => {
+      for (const s of [-1, 1]) {
+        oval(s * 3.2, 1, 9, 6.6, bib);
+        for (const y of [0, 2])
+          line(
+            [s * 7, y + 1, s * 12, 2 * y, s * 16, 3 * y - 1],
+            0x75665f,
+            0.5,
+            true,
+          );
+      }
+      if (voice) callMouth(voice, 0, 3);
+      else {
+        for (const s of [-1, 1])
+          line([0, 1, 0, 3, s * 2.4, 2.6], dark, 0.8, true);
+      }
+      solid(
+        bezier(vec(-2.3, -1.2), [
+          [-2.6, -2.7, 2.6, -2.7, 2.3, -1.2],
+          [1.5, 1.8, -1.5, 1.8, -2.3, -1.2],
+        ]),
+        dark,
+      );
+    });
+  }
+
+  function tabbyTail(start, bend, end, outline, width = 9) {
+    const path = [start.x, start.y, bend.x, bend.y, end.x, end.y];
+    line(
+      path,
+      outline ? style.border : coat,
+      width + (outline ? 5.6 : 0),
+      true,
+    );
+    if (outline) return;
+    // Orient each ring across the curve, including when the tail curls back.
+    group(0, 0, 0, 1, 1, () => {
+      c.lineCap = "butt";
+      const rings =
+        width === 10 ? [0.22, 0.38, 0.69, 0.94] : [0.38, 0.58, 0.76, 0.94];
+      for (const u of rings) {
+        const a = blend(start, bend, end, u - 0.05),
+          b = blend(start, bend, end, u + 0.05);
+        line([a.x, a.y, b.x, b.y], u > 0.9 ? 0x403638 : accent, width);
+      }
+    });
+    oval(end.x, end.y, width, width, 0x403638);
+  }
+  function tabbySit(move, t, outline) {
+    const fill = outline ? style.border : coat;
+    const edge = outline ? 5.6 : 0;
+    // A raised shoulder and one visible front paw behind the rounded haunch.
+    line([17, -4, 22, 23], fill, 13 + edge);
+    oval(25, 25, 13 + edge, 8 + edge, fill);
+    if (!outline) {
+      for (const x of [24, 27]) line([x, 26, x + 0.5, 28], shade, 0.8);
+    }
+    const back = bezier(vec(-27, 13), [
+      [-26, -2, -13, -16, 4, -15],
+      [23, -13, 22, 9, 15, 22],
+      [10, 33, -16, 36, -24, 26],
+      [-27, 23, -28, 18, -27, 13],
+    ]);
+    tabbyTail(
+      vec(-19, 23),
+      vec(-49, 39),
+      vec(-14 + sin(t) * 3, 38 + cos(t)),
+      outline,
+      10,
+    );
+    paint(back, outline, coat);
+    if (!outline) {
+      c.save();
+      c.clip(back);
+      for (const i of [0, 1, 2]) {
+        group(-15 - i * 4, -8 + i * 7, -0.24, 1, 1, () => {
+          solid(
+            bezier(vec(-6, -3), [
+              [1, -1, 6, 1, 11, 0],
+              [5, 4, -2, 3, -6, 2],
+            ]),
+            shade,
+          );
+        });
+      }
+      solid(
+        bezier(vec(6, -2), [
+          [13, 0, 18, 1, 20, -2],
+          [20, 5, 17, 10, 14, 12],
+          [13, 7, 9, 4, 6, -2],
+        ]),
+        0xf6eee3,
+      );
+      line([11, 26, 17, 13, 6, 6], shade, 1.2, true);
+      c.restore();
+    }
+    group(12, -14, 0.09 + 0.035 * sin(t), 1.07, 1.07, () =>
+      tabbyHead(move, outline, 0.58, false),
+    );
+  }
+
   function silhouette(move, t, moving, look, roll = null) {
     let lift = voice?.intensity ?? 0;
     let sit = move.seated;
@@ -249,6 +453,10 @@ export function artist(c, pet, custom) {
       pet == Pet.munchkin ? 0.83 : 1,
       () => {
         for (const outline of passes) {
+          if (tabby && sit) {
+            tabbySit(move, t, outline);
+            continue;
+          }
           if (sit || curled) {
             let b = bezier(vec(-20, -10), [
               [-18, -24, 9, -21, 15, 0],
@@ -263,12 +471,20 @@ export function artist(c, pet, custom) {
                 pet == Pet.ragdoll || pet == Pet.persian || pet == Pet.wolf
                   ? 15
                   : 7;
-              line(
-                tailPoints,
-                outline ? style.border : pet == Pet.possum ? accent : coat,
-                tailWeight + (outline ? 5 : 0),
-                true,
-              );
+              if (tabby)
+                tabbyTail(
+                  vec(12, 23),
+                  vec(28, 26),
+                  vec(end, tailPoints[5]),
+                  outline,
+                );
+              else
+                line(
+                  tailPoints,
+                  outline ? style.border : pet == Pet.possum ? accent : coat,
+                  tailWeight + (outline ? 5 : 0),
+                  true,
+                );
               if (!outline && pet == Pet.tiger) {
                 for (const x of [20, 27, 34]) {
                   line([x, 20, x, 25], ink, 3);
@@ -364,6 +580,10 @@ export function artist(c, pet, custom) {
     );
   }
   function silhouetteFace(move, t, outline, front = 0, rear = false) {
+    if (tabby) {
+      group(-12, -13, 0, 1, 1, () => tabbyHead(move, outline, front, rear));
+      return;
+    }
     let shape = faceOutline();
     if (pet.round) {
       if (pet == Pet.lion) {
@@ -591,6 +811,28 @@ export function artist(c, pet, custom) {
     }
     group(0, 0, 0, 1, 1, () => {
       c.clip(path);
+      if (tabby) {
+        for (let i = 0; i < 3; i++) {
+          line(
+            [2 + 7 * i, -16, 3 + 7 * i, -9, 6 + 7 * i, -6],
+            shade,
+            3.2,
+            true,
+          );
+        }
+        oval(-16, 7, 16, 19, 0xf6eee3);
+        // The tail is part of the body path here. Track its outer curve
+        // as the pet tucks into a roll instead of painting fixed stripes.
+        const root = vec(segments[1][4], segments[1][5]);
+        const tip = vec(segments[2][4], segments[2][5]);
+        const bend = vec(segments[2][2], segments[2][3]);
+        const side = 1 - 2 * tuck;
+        oval(tip.x + 2 * side, tip.y, 11, 11, 0x403638);
+        for (const u of [0.07, 0.3, 0.54]) {
+          const p = blend(root, bend, tip, u);
+          line([p.x - side, p.y - 1, p.x + 9 * side, p.y + 1], accent, 2.6);
+        }
+      }
       if (pet == Pet.fold || pet == Pet.bengal || pet == Pet.tiger) {
         let stripe = pet == Pet.tiger ? ink : accent;
         for (const i of [0, 1, 2, 3]) {
@@ -933,6 +1175,10 @@ export function artist(c, pet, custom) {
         ),
       );
       let path = [hip.x, hip.y, bend.x, bend.y, tip.x, tip.y];
+      if (tabby) {
+        tabbyTail(hip, bend, tip, outline);
+        return;
+      }
       if (away && !outline) {
         line(path, pet == Pet.cat ? 0x252525 : shade, width + 1.4, true);
       }
@@ -998,6 +1244,10 @@ export function artist(c, pet, custom) {
     if (!outline) {
       group(arch.x, arch.y, 0, 1, 1, () => {
         switch (pet) {
+          case Pet.silverTabby:
+            for (const x of [-4, 3, 10])
+              line([x, -8, x, -4, x + 3, 0], shade, 3, true);
+            break;
           case Pet.redPanda:
             oval(0, 6, 26, 11, accent);
             break;

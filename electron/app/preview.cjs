@@ -69,8 +69,16 @@ module.exports = async (ui, overlay, app) => {
     const count = await evaluate(
       'document.querySelectorAll(".gallery .tile").length',
     );
-    if (count !== 33) throw Error("Expected 33 pets, got " + count);
-    await click("choose:29");
+    if (count !== 34) throw Error("Expected 34 pets, got " + count);
+    await click("filter:cats");
+    await click("choose:33");
+    await click("close");
+    if (
+      (await evaluate('document.querySelector("h1").textContent')) !==
+      "Silver Tabby"
+    )
+      throw Error("Could not select Silver Tabby");
+    await snapshot("SilverTabby");
     await click("frames");
     await snapshot("Frames");
     await click("frame:4");

@@ -275,7 +275,8 @@ function stage() {
   const marker = () => {
     const { kind, color, diameter } = cfg.marker;
     c.save();
-    c.translate(w / 2 - side * 0.3, h / 2 + side * 0.34);
+    const markerX = pet.key === "silverTabby" && m.seated ? -0.44 : -0.3;
+    c.translate(w / 2 + side * markerX, h / 2 + side * 0.34);
     const r = diameter * 0.78;
     c.fillStyle = hex(color);
     c.strokeStyle = "white";

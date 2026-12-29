@@ -19,12 +19,29 @@ test("English labels keep existing pet IDs, pointer preferences and preset names
   }
 });
 
-test("catalogue has 33 distinct pets, 16 states, 11 gestures", () => {
+test("Silver Tabby has a stable ID and uses the cat voice and gait", () => {
+  const tabby = pets[33];
+  assert.equal(pets[32].key, "bunny");
+  assert.equal(tabby.key, "silverTabby");
+  assert.equal(tabby.family, "cats");
+  assert.equal(tabby.slender, true);
+  assert.deepEqual(samples(tabby), samples(pets[2]));
+  const look = preset({
+    species: 33,
+    name: "Silver",
+    size: 100,
+    style: { eye: 0x889977 },
+  });
+  assert.equal(look.species, 33);
+  assert.deepEqual(settings({ pet: 33, presets: [look] }).presets, [look]);
+});
+
+test("catalogue has 34 distinct pets, 16 states, 11 gestures", () => {
   assert.deepEqual(
     gallery.map((p) => p.id).sort((a, b) => a - b),
-    Array.from({ length: 33 }, (_, i) => i),
+    Array.from({ length: 34 }, (_, i) => i),
   );
-  assert.equal(new Set(pets.map((p) => p.key)).size, 33);
+  assert.equal(new Set(pets.map((p) => p.key)).size, 34);
   assert.equal(moves.length, 16);
   assert.equal(gestures.length, 11);
   assert.equal(pets[settings().pet].key, "cat");
@@ -143,7 +160,7 @@ test("presets migrate from Windows and invalid presets are rejected", () => {
   assert.deepEqual(settings(cfg), cfg);
   for (const invalid of [
     { size: 200 },
-    { species: 33 },
+    { species: pets.length },
     { name: " " },
     { style: { eye: -1 } },
   ])

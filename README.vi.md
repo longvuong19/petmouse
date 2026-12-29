@@ -30,9 +30,9 @@ Từ bản 3.0.1, giao diện ứng dụng dùng tiếng Anh. Đóng cửa sổ 
 
 ## Làm quen với pet
 
-![Thư viện 33 pet](docs/assets/Pets.png)
+![Thư viện 34 pet](docs/assets/Pets.png)
 
-- **Pets (Thú cưng):** chọn 33 pet trong 6 nhóm. Đổi màu lông, mắt, đường viền, bóng và kích thước. Chia sẻ mẫu bằng tệp `.petmouse`.
+- **Pets (Thú cưng):** chọn 34 pet trong 6 nhóm. Đổi màu lông, mắt, đường viền, bóng và kích thước. Chia sẻ mẫu bằng tệp `.petmouse`.
 - **Playground (Sân chơi):** thử nhấp trái, phải, giữa, cuộn, lắc chuột và kéo cuộn len. Thanh âm lượng trong sân chơi chỉ mô phỏng, không thay đổi âm lượng máy.
 - **Frames / Actual Size (Khung hình / Kích thước thật):** xem 16 trạng thái theo từng khung hình hoặc ở kích thước thật.
 - **Settings (Cài đặt):** bật tắt 11 phản ứng, chọn chấm tròn, dấu chân hoặc con trỏ hệ thống. Có thể giữ con trỏ chữ I khi chọn văn bản, đổi phím tắt, chỉnh tiếng kêu và bật chạy khi đăng nhập.

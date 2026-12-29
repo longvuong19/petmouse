@@ -30,9 +30,9 @@ The interface is in English. Closing the settings window keeps your pet running.
 
 ## Meet the pets
 
-![The 33 pets](docs/assets/Pets.png)
+![The 34 pets](docs/assets/Pets.png)
 
-- **Pets** — Choose from 33 pets in six groups. Change fur, eyes, outline, shadow and size. Share looks as `.petmouse` presets.
+- **Pets** — Choose from 34 pets in six groups. Change fur, eyes, outline, shadow and size. Share looks as `.petmouse` presets.
 - **Playground** — Try left, right and middle clicks, scrolling, shaking, dragging yarn and simulated volume changes. The playground volume control doesn't change system volume.
 - **Frames / Actual Size** — Inspect 16 animation states frame by frame or at actual size.
 - **Settings** — Toggle 11 reactions, choose a dot, paw or system cursor, and keep the I-beam when selecting text. Set a shortcut, adjust sounds or launch at login.

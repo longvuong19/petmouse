@@ -65,6 +65,15 @@ export const pets = [
   ["fox", "Red Fox", "wild", 0xe8762c, 0xbe6124, 0xfbf7f0, "Woof!"],
   ["hamster", "Hamster", "small", 0xe7a960, 0xbd8b4f, 0xfdf5e6, "Eek!"],
   ["bunny", "Bunny", "small", 0xf6f3ee, 0xcac7c3, 0xf7b2c4, "Chirp!"],
+  [
+    "silverTabby",
+    "Silver Tabby",
+    "cats",
+    0xd0c9c6,
+    0x948b8b,
+    0x665b5b,
+    "Meow!",
+  ],
 ].map(([key, name, family, coat, shade, accent, call], id) => {
   const bird = ["penguin", "duck"].includes(key);
   const slender =
@@ -72,6 +81,7 @@ export const pets = [
   const eye =
     {
       cat: 0xffce21,
+      silverTabby: 0xc6b17e,
       ragdoll: 0x64c6ff,
       panda: 0xffefdb,
       otter: 0xffefdb,
@@ -101,7 +111,7 @@ export const pets = [
     eye,
     bird,
     slender,
-    meow: id >= 27,
+    meow: id >= 27 && id <= 32,
     round: family === "wild" && key !== "wolf",
     shortTail: ["bobtail", "capybara", "panda", "spitz"].includes(key),
     pose: slender && key !== "cat" ? 3 : 0,

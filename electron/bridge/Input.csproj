@@ -12,7 +12,7 @@
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <DebugType>embedded</DebugType>
-    <Version>3.0.1</Version>
+    <Version>3.0.2</Version>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <DisableWinExeOutputInference>true</DisableWinExeOutputInference>
     <DefineConstants>$(DefineConstants);PETMOUSE_BRIDGE</DefineConstants>
