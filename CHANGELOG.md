@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Smoother following: uneven pointer updates no longer make the pet stutter, idle poses are drawn more often, and the pet no longer flickers at the edge between two displays.
+- macOS: the menu bar icon is now monochrome and follows the menu bar's light or dark appearance.
 - The pet no longer jumps back to the pointer whenever macOS reports display changes that leave the screen layout as it was.
 - macOS: added two cursor settings, on by default. **Use hand over links** shows the system hand cursor, and **Keep + cursor in CleanShot X** shows CleanShot's crosshair while you select an area.
 

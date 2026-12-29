@@ -488,7 +488,10 @@ async function launch() {
     win.webContents.on("render-process-gone", () => app.quit());
   if (!preview) {
     tray = new Tray(
-      nativeImage.createFromPath(icon).resize({ width: 18, height: 18 }),
+      // macOS recolours images named "Template" to match the menu bar.
+      mac
+        ? join(__dirname, "trayTemplate.png")
+        : nativeImage.createFromPath(icon).resize({ width: 18, height: 18 }),
     );
     tray.setToolTip("PetMouse");
     tray.on("click", openUI);
