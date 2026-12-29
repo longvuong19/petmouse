@@ -223,11 +223,15 @@ function route(event = {}) {
   configure();
   if (!active) return;
   const target = screen.getDisplayNearestPoint({
-    x: Math.round(pos.x),
-    y: Math.round(pos.y),
+    // Rounding up at an edge would pick the neighbouring display.
+    x: Math.floor(pos.x),
+    y: Math.floor(pos.y),
   });
-  if (display !== target.id) {
-    display = target.id;
+  // macOS can report changed metrics many times a second with the same geometry.
+  // Resetting each time makes the pet jump back to the pointer.
+  const key = JSON.stringify([target.id, target.bounds, target.scaleFactor]);
+  if (display !== key) {
+    display = key;
     overlay.setBounds(target.bounds);
     send(overlay, "command", { type: "reset" });
   }
@@ -469,10 +473,7 @@ async function launch() {
     "display-removed",
     "display-metrics-changed",
   ])
-    screen.on(event, () => {
-      display = null;
-      route();
-    });
+    screen.on(event, () => route());
   for (const event of ["lock-screen", "suspend"])
     powerMonitor.on(event, () => {
       suspended = true;

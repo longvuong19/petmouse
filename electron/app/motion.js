@@ -34,8 +34,8 @@ export class Motion {
   turns = 0;
   distance = 0;
   constructor(x, y) {
-    this.x = this.tx = x;
-    this.y = this.ty = y;
+    this.x = this.tx = this.fx = x;
+    this.y = this.ty = this.fy = y;
   }
   get pose() {
     return this.planted && this.move === M.idle ? M.walk : this.move;
@@ -120,7 +120,7 @@ export class Motion {
     this.resetShake();
     return hard ? M.dizzy : M.dance;
   }
-  react(dt, dx, dy, pressed, down, drag, off) {
+  react(dt, dx, dy, pressed, down, drag, off, rawDX, rawDY) {
     const m = this.move;
     if (drag && down & 1 && !off(M.drag)) {
       if (m !== M.drag) this.play(M.drag);
@@ -150,7 +150,7 @@ export class Motion {
         (m === M.wake && !this.runLeft))
     )
       return;
-    const reaction = !down && this.shake(dx, dy, dt);
+    const reaction = !down && this.shake(rawDX, rawDY, dt);
     if (reaction && !off(reaction)) {
       this.play(reaction);
       return;
@@ -173,15 +173,28 @@ export class Motion {
       this.change(M.walk);
     else this.change(M.idle);
   }
+  // Pointer packets do not arrive in step with frames: one frame may get none and
+  // the next two. Ease the target slightly so the pet does not repeat that stutter.
+  follow(x, y, dt) {
+    const dx = x - this.fx,
+      dy = y - this.fy,
+      k = hypot(dx, dy) < 0.25 ? 1 : 1 - exp(-dt / 0.025);
+    return { x: this.fx + dx * k, y: this.fy + dy * k };
+  }
   step(dt, input, pet, config, w, h, calling = false) {
-    const { x, y, buttons = 0, press = 0, wheel = 0, drag = false } = input;
+    const { buttons = 0, press = 0, wheel = 0, drag = false } = input;
+    const { x, y } = this.follow(input.x, input.y, dt);
+    const rawDX = input.x - this.tx,
+      rawDY = input.y - this.ty;
+    this.tx = input.x;
+    this.ty = input.y;
     const size = config.size,
       off = (m) => config.disabled.includes(m.gesture);
-    const dx = x - this.tx,
-      dy = y - this.ty,
+    const dx = x - this.fx,
+      dy = y - this.fy,
       len = hypot(dx, dy);
-    this.tx = x;
-    this.ty = y;
+    this.fx = x;
+    this.fy = y;
     if (off(this.move) && this.move !== M.idle) this.play(M.idle);
     if (wheel && !(buttons & 3) && !off(M.roll)) this.scroll(wheel);
     this.elapsed += dt;
@@ -219,7 +232,7 @@ export class Motion {
       this.hx = cos(turn);
       this.hy = sin(turn);
     }
-    this.react(dt, dx, dy, press, buttons, drag, off);
+    this.react(dt, dx, dy, press, buttons, drag, off, rawDX, rawDY);
     const side = x < w / 2 ? 1 : -1,
       offX = size * (this.move === M.drag ? 0.17 : pet.slender ? 0.25 : 0.43),
       rise = size * (this.move === M.drag ? 0.28 : pet.slender ? 0.41 : 0.43);
@@ -250,6 +263,7 @@ export class Motion {
       this.change(M.run);
     }
     this.moving = gap > 3;
+    this.settled = gap < 0.25;
     let step =
       gap *
       (1 -

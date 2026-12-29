@@ -221,6 +221,10 @@ struct Options: View {
         Divider()
         Toggle("Luôn nằm trên thú cưng", isOn: $model.preferences.marker.inFront)
         Toggle("Dùng con trỏ chữ I trên văn bản", isOn: $model.preferences.marker.useTextCursor)
+        Toggle("Dùng con trỏ bàn tay trên liên kết", isOn: $model.preferences.marker.useHandCursor)
+        Toggle(
+          "Giữ con trỏ + khi chụp bằng CleanShot X",
+          isOn: $model.preferences.marker.useCaptureCursor)
       }.section()
     } else {
       Text("Giữ con trỏ của macOS và để thú cưng đi bên cạnh.").foregroundStyle(

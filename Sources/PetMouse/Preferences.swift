@@ -45,6 +45,24 @@ struct Marker: Codable, Equatable {
     set { overText = !newValue }
   }
   var capture = false
+  var useHandCursor = true
+  var useCaptureCursor = true
+}
+
+extension Marker {
+  // Settings saved by earlier versions do not have the newer keys.
+  init(from decoder: Decoder) throws {
+    let c = try decoder.container(keyedBy: CodingKeys.self)
+    self.init()
+    kind = try c.decode(MarkerKind.self, forKey: .kind)
+    color = try c.decode(Int.self, forKey: .color)
+    diameter = try c.decode(Double.self, forKey: .diameter)
+    inFront = try c.decode(Bool.self, forKey: .inFront)
+    overText = try c.decode(Bool.self, forKey: .overText)
+    capture = try c.decode(Bool.self, forKey: .capture)
+    useHandCursor = try c.decodeIfPresent(Bool.self, forKey: .useHandCursor) ?? true
+    useCaptureCursor = try c.decodeIfPresent(Bool.self, forKey: .useCaptureCursor) ?? true
+  }
 }
 
 struct PetPreset: Codable, Equatable {

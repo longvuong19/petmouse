@@ -19,6 +19,33 @@ test("English labels keep existing pet IDs, pointer preferences and preset names
   }
 });
 
+test("hand and capture cursors default on for older settings and stay off once disabled", () => {
+  const old = settings({ marker: { kind: "Dấu chân", overText: true } }).marker;
+  assert.equal(old.overText, true);
+  assert.equal(old.useHandCursor, true);
+  assert.equal(old.useCaptureCursor, true);
+  const off = settings({
+    marker: { useHandCursor: false, useCaptureCursor: false },
+  });
+  assert.equal(off.marker.useHandCursor, false);
+  assert.equal(off.marker.useCaptureCursor, false);
+  assert.deepEqual(settings(off), off);
+});
+
+test("uneven pointer packets do not make a running pet stutter", () => {
+  const motion = new Motion(200, 500);
+  const xs = [];
+  // 600 px/s at 120 Hz, but packets arrive as none, then two at once.
+  for (let i = 1; i <= 180; i++) {
+    const x = 200 + 5 * (i - (i % 2));
+    motion.step(1 / 120, { x, y: 500 }, pets[2], settings(), 1700, 1000);
+    if (i > 60) xs.push(motion.x);
+  }
+  const steps = xs.slice(1).map((x, i) => x - xs[i]);
+  assert.equal(motion.move, M.run);
+  assert.ok(Math.max(...steps) - Math.min(...steps) < 1.5);
+});
+
 test("Silver Tabby has a stable ID and uses the cat voice and gait", () => {
   const tabby = pets[33];
   assert.equal(pets[32].key, "bunny");

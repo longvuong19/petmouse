@@ -135,7 +135,16 @@ function options() {
      : `<div class="block">
  ${row("Cursor color", color("color", m.color))}${row("Size", '<output id="diameter">' + m.diameter + " pt</output>")}
  ${slider("diameter", m.diameter, 5, 30)}${toggle("inFront", "Keep cursor above pet", m.inFront)}
- ${toggle("overText", "Use I-beam over text", !m.overText)}</div>`
+ ${toggle("overText", "Use I-beam over text", !m.overText)}${
+   mac
+     ? toggle("useHandCursor", "Use hand over links", m.useHandCursor) +
+       toggle(
+         "useCaptureCursor",
+         "Keep + cursor in CleanShot X",
+         m.useCaptureCursor,
+       )
+     : ""
+ }</div>`
  }
  <div class="block">${toggle("capture", "Show in screenshots", m.capture)}<p>Some screen sharing apps may still show your pet. Pause PetMouse to hide it completely.</p></div>
  <div>${btn("resetMarker", "Reset cursor", "soft")}</div>`,
@@ -460,6 +469,8 @@ document.addEventListener("click", async (e) => {
       break;
     case "inFront":
     case "overText":
+    case "useHandCursor":
+    case "useCaptureCursor":
     case "capture":
       cfg.marker[key] = !cfg.marker[key];
       break;

@@ -4,17 +4,36 @@ import XCTest
 @testable import PetMouse
 
 final class PreferencesTests: XCTestCase {
-  func testTextCursorRecognizesWindowServerCopies() throws {
-    for original in [
-      NSCursor.iBeam, .iBeamCursorForVerticalLayout, .arrow, .crosshair, .pointingHand, .openHand,
-    ] {
-      let expected = original == .iBeam || original == .iBeamCursorForVerticalLayout
+  func testNativeCursorsRecognizeWindowServerCopies() throws {
+    let expected: [(NSCursor, NativeCursor?)] = [
+      (.iBeam, .text), (.iBeamCursorForVerticalLayout, .text), (.pointingHand, .hand),
+      (.arrow, nil), (.crosshair, nil), (.openHand, nil), (.closedHand, nil),
+    ]
+    for (original, kind) in expected {
       let data = try XCTUnwrap(original.image.tiffRepresentation)
       let image = try XCTUnwrap(NSImage(data: data))
+      // A TIFF copy can report the size of its largest representation.
+      image.size = original.image.size
       let copy = NSCursor(image: image, hotSpot: original.hotSpot)
-      XCTAssertEqual(TextCursor.matches(copy), expected, "\(original)")
+      XCTAssertEqual(NativeCursor.kind(of: copy), kind, "\(original)")
     }
-    XCTAssertFalse(TextCursor.matches(nil))
+    XCTAssertNil(NativeCursor.kind(of: nil))
+  }
+
+  func testMarkerFromEarlierVersionKeepsChoicesAndDefaultsNewCursors() throws {
+    let old = #"{"kind":"Dấu chân","color":7,"diameter":12,"inFront":false,"overText":true,"capture":true}"#
+    var marker = try JSONDecoder().decode(Marker.self, from: Data(old.utf8))
+    XCTAssertEqual(marker, Marker(
+      kind: .paw, color: 7, diameter: 12, inFront: false, overText: true, capture: true))
+    XCTAssertFalse(marker.keeps(.text))
+    XCTAssertTrue(marker.keeps(.hand))
+    XCTAssertTrue(marker.keeps(.capture))
+    marker.useHandCursor = false
+    marker.useCaptureCursor = false
+    let next = try JSONDecoder().decode(Marker.self, from: JSONEncoder().encode(marker))
+    XCTAssertEqual(next, marker)
+    XCTAssertFalse(next.keeps(.hand))
+    XCTAssertFalse(next.keeps(.capture))
   }
 
   func testTextCursorDefaultAndPreferenceCompatibility() throws {

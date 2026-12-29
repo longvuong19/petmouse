@@ -70,6 +70,8 @@ export function settings(value = {}) {
       overText: marker?.overText === true,
       capture: marker?.capture === true,
       inFront: marker?.inFront !== false,
+      useHandCursor: marker?.useHandCursor !== false,
+      useCaptureCursor: marker?.useCaptureCursor !== false,
     },
     disabled: gestures
       .filter((m) => Array.isArray(disabled) && disabled.includes(m.id))

@@ -91,12 +91,14 @@ function wake() {
   timer = null;
   frameID = requestAnimationFrame(tick);
 }
-function tick() {
+function tick(frame) {
   frameID = null;
   if (!motion) return;
+  // Use the frame time. The callback itself can start late within a frame.
   const t = now(),
-    dt = Math.max(0.001, Math.min(0.08, t - (lastTime || t - 0.016)));
-  lastTime = t;
+    time = frame / 1000,
+    dt = Math.max(0.001, Math.min(0.08, time - (lastTime || time - 0.016)));
+  lastTime = time;
   const voice = volume(t);
   motion.step(
     dt,
@@ -137,12 +139,20 @@ function tick() {
   canvas.hidden = false;
   // No continuous redraw while paused. Pointer packets bypass the idle timer.
   if (
-    !motion.moving &&
+    motion.settled &&
     !voice &&
     t >= until &&
     [M.sleep, M.idle, M.sit].includes(move)
   )
-    timer = setTimeout(wake, move === M.sleep ? 145 : 55);
+    // Idle poses last a few seconds, unless sleeping is off. Save power otherwise.
+    timer = setTimeout(
+      wake,
+      move === M.sleep
+        ? 145
+        : config.disabled.includes(M.sleep.gesture)
+          ? 55
+          : 20,
+    );
   else wake();
 }
 api.state((s) => {

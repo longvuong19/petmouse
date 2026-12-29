@@ -12,6 +12,7 @@ final class OverlayPanel: NSPanel {
     ignoresMouseEvents = true
     hasShadow = false
     hidesOnDeactivate = false
+    animationBehavior = .none
     isReleasedWhenClosed = false
     level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + (abovePet ? 2 : 1))
     collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle, .stationary]
@@ -69,11 +70,32 @@ private final class DotView: NSView {
   }
 }
 
-// WindowServer returns fresh NSCursor objects, including for standard I-beams.
+// WindowServer returns fresh NSCursor objects, including for standard cursors.
 // Compare a small alpha mask, not object identity or a full multi-scale TIFF.
-enum TextCursor {
+enum NativeCursor {
+  case text, hand, capture
+
+  private typealias Reference = (kind: NativeCursor, mask: [UInt8])
   private static let beams = [NSCursor.iBeam, NSCursor.iBeamCursorForVerticalLayout]
-  private static let masks = beams.compactMap { mask($0.image) }
+  private static let hands = references(.hand, [NSCursor.pointingHand.image])
+  private static let centred =
+    references(.text, beams.map(\.image)) + references(.capture, captureImages)
+
+  // CleanShot X draws its own crosshair, so read the artwork from the installed app.
+  static let captureImages: [NSImage] = {
+    guard
+      let url = NSWorkspace.shared.urlForApplication(
+        withBundleIdentifier: "pl.maketheweb.cleanshotx"),
+      let bundle = Bundle(url: url)
+    else { return [] }
+    return ["crosshairCursor", "crosshairCursorRetina"].compactMap {
+      bundle.image(forResource: $0)
+    }
+  }()
+
+  private static func references(_ kind: NativeCursor, _ images: [NSImage]) -> [Reference] {
+    images.compactMap { image in mask(image).map { (kind, $0) } }
+  }
 
   private static func mask(_ image: NSImage) -> [UInt8]? {
     let side = 24
@@ -89,24 +111,46 @@ enum TextCursor {
     return (0..<(side * side)).map { bytes[$0 * 4 + 3] }
   }
 
-  static func matches(_ cursor: NSCursor?) -> Bool {
-    guard let cursor else { return false }
-    if beams.contains(cursor) { return true }
+  static func kind(of cursor: NSCursor?) -> NativeCursor? {
+    guard let cursor else { return nil }
+    if beams.contains(cursor) { return .text }
+    if cursor == .pointingHand { return .hand }
     let size = cursor.image.size
-    // Skip the arrow, pointing hand and other non-centred pointers.
-    guard abs(cursor.hotSpot.x - size.width / 2) <= 2,
-      abs(cursor.hotSpot.y - size.height / 2) <= 2,
-      let candidate = mask(cursor.image)
-    else { return false }
-    return masks.contains { reference in
+    guard size.width > 0, size.height > 0 else { return nil }
+    let spot = cursor.hotSpot
+    let hand = NSCursor.pointingHand
+    // Check the hot spot first, so the arrow and most other cursors are never rendered.
+    let candidates: [Reference]
+    if abs(spot.x - size.width / 2) <= 2 && abs(spot.y - size.height / 2) <= 2 {
+      candidates = centred
+    } else if abs(spot.x / size.width - hand.hotSpot.x / hand.image.size.width) <= 0.08,
+      abs(spot.y / size.height - hand.hotSpot.y / hand.image.size.height) <= 0.08
+    {
+      candidates = hands
+    } else {
+      return nil
+    }
+    guard let candidate = mask(cursor.image) else { return nil }
+    return candidates.first { reference in
       var difference = 0
       var coverage = 0
-      for i in reference.indices {
-        difference += abs(Int(reference[i]) - Int(candidate[i]))
-        coverage += Int(reference[i])
+      for i in reference.mask.indices {
+        difference += abs(Int(reference.mask[i]) - Int(candidate[i]))
+        coverage += Int(reference.mask[i])
       }
       // Allow small differences in antialiasing between display scales.
       return difference * 3 < coverage
+    }?.kind
+  }
+}
+
+extension Marker {
+  func keeps(_ cursor: NativeCursor?) -> Bool {
+    switch cursor {
+    case .text: return useTextCursor
+    case .hand: return useHandCursor
+    case .capture: return useCaptureCursor
+    case nil: return false
     }
   }
 }
@@ -146,7 +190,7 @@ final class DesktopPointer {
 
   func configure(_ marker: Marker) {
     dot.marker = marker
-    checkTextAt = 0
+    checkCursorAt = 0
     panel.level = NSWindow.Level(
       rawValue: NSWindow.Level.screenSaver.rawValue + (marker.inFront ? 2 : 0))
     panel.sharingType = marker.capture ? .readOnly : .none
@@ -154,16 +198,17 @@ final class DesktopPointer {
   }
 
   private var nextRetry = 0.0
-  private var checkTextAt = 0.0
-  private var textCursor = false
+  private var checkCursorAt = 0.0
+  private var keepsNative = false
   func follow(_ point: CGPoint, pressed: Bool) {
     let now = ProcessInfo.processInfo.systemUptime
-    if dot.marker.useTextCursor {
-      if now >= checkTextAt {
-        checkTextAt = now + 1.0 / 60
-        textCursor = TextCursor.matches(NSCursor.currentSystem)
+    let marker = dot.marker
+    if marker.useTextCursor || marker.useHandCursor || marker.useCaptureCursor {
+      if now >= checkCursorAt {
+        checkCursorAt = now + 1.0 / 60
+        keepsNative = marker.keeps(NativeCursor.kind(of: NSCursor.currentSystem))
       }
-      if textCursor {
+      if keepsNative {
         restore()
         return
       }
