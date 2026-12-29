@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0
 
 - Smoother following: uneven pointer updates no longer make the pet stutter, idle poses are drawn more often, and the pet no longer flickers at the edge between two displays.
 - macOS: the menu bar icon is now monochrome and follows the menu bar's light or dark appearance.

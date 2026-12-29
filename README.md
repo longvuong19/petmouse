@@ -6,9 +6,9 @@
 </p>
 
 [![MIT](https://img.shields.io/badge/license-MIT-318664)](LICENSE)
-[![macOS & Windows](https://img.shields.io/badge/macOS%20arm64%20%7C%20Windows%20x64-302929)](https://github.com/tobiccino/petmouse/releases)
-[![Version](https://img.shields.io/github/v/release/tobiccino/petmouse)](https://github.com/tobiccino/petmouse/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/tobiccino/petmouse/total)](https://github.com/tobiccino/petmouse/releases)
+[![macOS & Windows](https://img.shields.io/badge/macOS%20arm64%20%7C%20Windows%20x64-302929)](https://github.com/longvuong19/petmouse/releases)
+[![Version](https://img.shields.io/github/v/release/longvuong19/petmouse)](https://github.com/longvuong19/petmouse/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/longvuong19/petmouse/total)](https://github.com/longvuong19/petmouse/releases)
 [![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy_me_a_coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/tobiccino)
 
 Pick a pet to follow your cursor. Move slowly and it walks, flick the mouse and it sprints, scroll and it rolls. Leave it alone for a few seconds and it curls up for a nap.
@@ -17,7 +17,7 @@ Pick a pet to follow your cursor. Move slowly and it walks, flick the mouse and 
 
 ## Download
 
-[**macOS · Apple Silicon**](https://github.com/tobiccino/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/tobiccino/petmouse/releases/latest/download/PetMouse-Windows-x64.zip) · [All releases](https://github.com/tobiccino/petmouse/releases)
+[**macOS · Apple Silicon**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-Windows-x64.zip) · [All releases](https://github.com/longvuong19/petmouse/releases)
 
 Quit earlier versions from the menu bar or system tray first. No separate installation of Node.js or .NET is needed.
 

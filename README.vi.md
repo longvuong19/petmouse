@@ -6,9 +6,9 @@
 </p>
 
 [![MIT](https://img.shields.io/badge/license-MIT-318664)](LICENSE)
-[![macOS & Windows](https://img.shields.io/badge/macOS%20arm64%20%7C%20Windows%20x64-302929)](https://github.com/tobiccino/petmouse/releases)
-[![Version](https://img.shields.io/github/v/release/tobiccino/petmouse)](https://github.com/tobiccino/petmouse/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/tobiccino/petmouse/total)](https://github.com/tobiccino/petmouse/releases)
+[![macOS & Windows](https://img.shields.io/badge/macOS%20arm64%20%7C%20Windows%20x64-302929)](https://github.com/longvuong19/petmouse/releases)
+[![Version](https://img.shields.io/github/v/release/longvuong19/petmouse)](https://github.com/longvuong19/petmouse/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/longvuong19/petmouse/total)](https://github.com/longvuong19/petmouse/releases)
 [![Buy me a coffee on Ko-fi](https://img.shields.io/badge/Ko--fi-Buy_me_a_coffee-FF5E5B?logo=kofi&logoColor=white)](https://ko-fi.com/tobiccino)
 
 Chọn một thú cưng đi theo con trỏ. Rê chậm để pet đi bộ, lướt nhanh để pet chạy đuổi theo, cuộn chuột để pet lăn tròn. Khi bạn dừng tay vài giây, pet sẽ cuộn mình ngủ.
@@ -17,7 +17,7 @@ Chọn một thú cưng đi theo con trỏ. Rê chậm để pet đi bộ, lư�
 
 ## Tải ứng dụng
 
-[**macOS · Apple Silicon**](https://github.com/tobiccino/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/tobiccino/petmouse/releases/latest/download/PetMouse-Windows-x64.zip) · [Tất cả phiên bản](https://github.com/tobiccino/petmouse/releases)
+[**macOS · Apple Silicon**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-Windows-x64.zip) · [Tất cả phiên bản](https://github.com/longvuong19/petmouse/releases)
 
 Thoát hẳn phiên bản cũ từ menu cạnh đồng hồ trước khi mở bản mới. Không cần cài riêng Node.js hoặc .NET.
 
