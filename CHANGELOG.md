@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Windows: the pet and cursor now come back after the computer sleeps or locks. PetMouse restarts its input helper and puts the pet back on top of other windows.
+
 ## 3.1.0
 
 - Smoother following: uneven pointer updates no longer make the pet stutter, idle poses are drawn more often, and the pet no longer flickers at the edge between two displays.

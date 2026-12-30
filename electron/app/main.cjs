@@ -18,11 +18,19 @@ const fs = require("node:fs");
 const { execFileSync, spawn } = require("node:child_process");
 const { createInterface } = require("node:readline");
 const mac = process.platform === "darwin";
+const watchPower = require("./power.cjs");
 const preview = process.argv.includes("--preview-only");
 if (preview)
   app.setPath(
     "userData",
     fs.mkdtempSync(join(app.getPath("temp"), "PetMouse-preview-")),
+  );
+// Chromium can keep treating the overlay as covered after Windows wakes, and stop
+// drawing it.
+if (!mac)
+  app.commandLine.appendSwitch(
+    "disable-features",
+    "CalculateNativeWinOcclusion",
   );
 const prefsPath = join(app.getPath("userData"), "preferences.json");
 const resources = app.isPackaged
@@ -50,7 +58,9 @@ let page = "home",
   shortcutOK = true,
   lastCommand = "",
   fallback,
-  bridgeError = false;
+  bridgeError = false,
+  bridgeRetries = 0,
+  recovery;
 let demoActive = false,
   login = false;
 const loginArgs = mac ? {} : { args: ["--tray"] };
@@ -252,6 +262,10 @@ function route(event = {}) {
   }
   send(overlay, "packet", input);
 }
+// Windows can move or resize the overlay itself when a display sleeps or returns.
+function fitOverlay() {
+  display && overlay.setBounds(JSON.parse(display)[1]);
+}
 function receive(line) {
   let packet;
   try {
@@ -263,18 +277,28 @@ function receive(line) {
   let [x, y, buttons, press, wheel, drag, level] = packet;
   const p = mac ? { x, y } : screen.screenToDipPoint({ x, y });
   last = { ...p, buttons, drag };
+  bridgeRetries = 0;
   route({ press, wheel, level });
 }
 function startBridge() {
-  if (preview) return;
-  child = spawn(helper, [], {
+  if (preview || closing || child) return;
+  clearInterval(fallback);
+  if (bridgeError) {
+    bridgeError = false;
+    broadcast();
+  }
+  const current = spawn(helper, [], {
     stdio: ["pipe", "pipe", "inherit"],
     windowsHide: true,
   });
-  child.stdin.on("error", () => {});
-  createInterface({ input: child.stdout }).on("line", receive);
+  child = current;
+  lastCommand = "";
+  current.stdin.on("error", () => {});
+  createInterface({ input: current.stdout }).on("line", (line) => {
+    if (child === current) receive(line);
+  });
   function failed() {
-    if (closing || bridgeError) return;
+    if (closing || child !== current) return;
     bridgeError = true;
     child = null;
     broadcast();
@@ -282,10 +306,37 @@ function startBridge() {
       last = screen.getCursorScreenPoint();
       route();
     }, 1000 / 60);
+    if (bridgeRetries++ < 3) recover(3000);
   }
-  child.once("error", failed);
-  child.once("exit", failed);
+  current.once("error", failed);
+  current.once("exit", failed);
   configure();
+}
+// Start a new helper only once the old one has gone, because it shows the system
+// cursor again as it exits.
+function restartBridge() {
+  const old = child;
+  child = null;
+  if (!old || old.exitCode !== null || old.signalCode !== null)
+    return startBridge();
+  const force = setTimeout(() => old.kill(), 1500);
+  old.once("exit", () => {
+    clearTimeout(force);
+    recovery = setTimeout(startBridge, 300);
+  });
+  old.stdin.end();
+}
+function recover(delay) {
+  clearTimeout(recovery);
+  recovery = setTimeout(() => {
+    if (closing) return;
+    // Waking can leave the overlay behind other windows.
+    overlay.setAlwaysOnTop(false);
+    overlay.setAlwaysOnTop(true, "screen-saver", 1);
+    if (overlay.isVisible()) overlay.moveTop();
+    fitOverlay();
+    restartBridge();
+  }, delay);
 }
 function ipc() {
   // The renderer cannot supply a URL or protocol to open.
@@ -473,17 +524,22 @@ async function launch() {
     "display-removed",
     "display-metrics-changed",
   ])
-    screen.on(event, () => route());
-  for (const event of ["lock-screen", "suspend"])
-    powerMonitor.on(event, () => {
+    screen.on(event, () => {
+      route();
+      fitOverlay();
+    });
+  watchPower(powerMonitor, {
+    check: !mac,
+    away() {
       suspended = true;
       route();
-    });
-  for (const event of ["unlock-screen", "resume"])
-    powerMonitor.on(event, () => {
+    },
+    back() {
       suspended = false;
       route();
-    });
+      if (!mac) recover(1000);
+    },
+  });
   for (const win of [ui, overlay])
     win.webContents.on("render-process-gone", () => app.quit());
   if (!preview) {
@@ -531,6 +587,7 @@ else {
     closing = true;
     ready = false;
     clearInterval(fallback);
+    clearTimeout(recovery);
     child?.stdin.end();
     globalShortcut.unregisterAll();
     tray?.destroy();

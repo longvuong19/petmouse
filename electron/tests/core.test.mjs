@@ -1,10 +1,12 @@
 import { test } from "node:test";
+import { EventEmitter } from "node:events";
 import assert from "node:assert/strict";
 import { pets, moves, gestures, gallery, Move as M } from "../app/catalog.js";
 import { artist } from "../app/art.js";
 import { samples } from "../app/voice.js";
 import { Motion } from "../app/motion.js";
 import { settings, fromWindows, preset } from "../app/settings.js";
+import watchPower from "../app/power.cjs";
 
 test("English labels keep existing pet IDs, pointer preferences and preset names", () => {
   assert.equal(pets[2].name, "Black Cat");
@@ -44,6 +46,51 @@ test("uneven pointer packets do not make a running pet stutter", () => {
   const steps = xs.slice(1).map((x, i) => x - xs[i]);
   assert.equal(motion.move, M.run);
   assert.ok(Math.max(...steps) - Math.min(...steps) < 1.5);
+});
+
+test("the pet comes back after sleep whatever order the events arrive in", (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const watch = (check) => {
+    const monitor = new EventEmitter();
+    monitor.state = "active";
+    monitor.getSystemIdleState = () => monitor.state;
+    const seen = { away: false, woke: 0 };
+    watchPower(monitor, {
+      check,
+      away: () => (seen.away = true),
+      back: () => {
+        seen.away = false;
+        seen.woke++;
+      },
+    });
+    return [monitor, seen];
+  };
+  const [win, seen] = watch(true);
+  // Locked after waking, and no unlock event.
+  for (const e of ["suspend", "resume", "lock-screen"]) win.emit(e);
+  assert.equal(seen.away, true);
+  win.state = "locked";
+  t.mock.timers.tick(5000);
+  assert.equal(seen.away, true);
+  win.state = "active";
+  t.mock.timers.tick(1000);
+  assert.equal(seen.away, false);
+  // Waking to the lock screen must not bring the pet back early.
+  win.state = "locked";
+  for (const e of ["suspend", "resume"]) win.emit(e);
+  assert.equal(seen.away, true);
+  win.state = "active";
+  win.emit("unlock-screen");
+  assert.equal(seen.away, false);
+  const woke = seen.woke;
+  t.mock.timers.tick(5000);
+  assert.equal(seen.woke, woke);
+  const [mac, other] = watch(false);
+  mac.emit("lock-screen");
+  t.mock.timers.tick(5000);
+  assert.equal(other.away, true);
+  mac.emit("unlock-screen");
+  assert.equal(other.away, false);
 });
 
 test("Silver Tabby has a stable ID and uses the cat voice and gait", () => {

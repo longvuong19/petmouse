@@ -11,6 +11,8 @@ sealed class Input : Form
     {
         if (args is ["--watch", var pid] && int.TryParse(pid, out int id)) { DesktopPointer.Watch(id); return; }
         ApplicationConfiguration.Initialize();
+        // Exit on an unexpected error so PetMouse can start a new helper.
+        Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         using var input = new Input();
         try { input.Start(); Application.Run(); }
         finally { input.Stop(); }

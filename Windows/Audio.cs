@@ -36,7 +36,11 @@ sealed class Audio : IDisposable
             previous = volume;
             return changed ? volume : null;
         }
-        catch (COMException) { device?.Dispose(); device = null; previous = null; return null; }
+        catch (Exception ex) when (ex is COMException or InvalidCastException or InvalidOperationException)
+        {
+            // Sleep can invalidate the enumerator as well as the device. Reconnect to both.
+            device = null; devices = null; previous = null; return null;
+        }
     }
     public void Call(Pet pet, double strength, double now)
     {
