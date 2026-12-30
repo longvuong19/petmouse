@@ -63,7 +63,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: windows-2025
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -79,6 +79,17 @@ jobs:
         run: |
           gh release download v3.1.0 --repo $env:GITHUB_REPOSITORY --pattern PetMouse-Windows-x64.zip --dir old
           ./electron/tests/installer.ps1 -Setup (Resolve-Path built/PetMouse-Windows-x64-Setup.exe) -OldZip (Resolve-Path old/PetMouse-Windows-x64.zip)
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts --prefix electron
+      - name: Update from inside the app
+        shell: pwsh
+        run: |
+          $setup = Resolve-Path built/PetMouse-Windows-x64-Setup.exe
+          Start-Process $setup /S -Wait
+          node electron/tests/update.mjs "$env:LOCALAPPDATA\Programs\PetMouse" $setup
+          exit $LASTEXITCODE
 
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'

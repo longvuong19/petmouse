@@ -30,6 +30,14 @@ VIAddVersionKey LegalCopyright "MIT License"
   Pop $0
 !macroend
 
+; When PetMouse updates itself, it asks to be opened again afterwards.
+!macro Relaunch FILE
+  ReadEnvStr $2 PETMOUSE_RELAUNCH
+  StrCmp $2 "" +3
+  IfFileExists "${FILE}" 0 +2
+  Exec '"${FILE}"'
+!macroend
+
 ; The folder is fixed because installing replaces everything inside it.
 Function .onInit
   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\PetMouse"
@@ -51,6 +59,7 @@ Section
   Rename "$INSTDIR" "$INSTDIR.old"
   IfErrors 0 copy
   MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "PetMouse is still open. Quit it from the icon near the clock, then choose Retry." /SD IDCANCEL IDRETRY retry
+  !insertmacro Relaunch "$2"
   SetErrorLevel 2
   Abort "The earlier version is still in use. Nothing was changed."
   copy:
@@ -61,6 +70,7 @@ Section
   SetOutPath "$TEMP"
   RMDir /r "$INSTDIR"
   Rename "$INSTDIR.old" "$INSTDIR"
+  !insertmacro Relaunch "$2"
   SetErrorLevel 3
   Abort "PetMouse could not be copied. The earlier version was kept."
   copied:
@@ -81,6 +91,7 @@ Section
   WriteRegStr HKCU "${RUN}" "${LOGIN}" '"$INSTDIR\PetMouse.exe" --tray'
   clean:
   !insertmacro Script clean
+  !insertmacro Relaunch "$INSTDIR\PetMouse.exe"
 SectionEnd
 
 Section Uninstall

@@ -688,6 +688,44 @@ small {
   font-size: 13px;
   pointer-events: none;
 }
+#update {
+  width: 380px;
+  padding: 26px 28px 22px;
+  border: none;
+  border-radius: 22px;
+  background: var(--white);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 24px 60px #0004;
+}
+#update::backdrop {
+  background: #30292966;
+}
+#update canvas {
+  width: 84px;
+  height: 84px;
+}
+#update h2 {
+  margin: 8px 0 6px;
+  font-size: 19px;
+}
+#update p {
+  margin: 0 0 18px;
+  color: var(--mute);
+}
+#update progress {
+  width: 100%;
+  margin-bottom: 18px;
+  accent-color: var(--gold);
+}
+#update .row {
+  gap: 10px;
+}
+#update .row button {
+  flex: 1;
+  border-radius: 99px;
+  padding: 10px 14px;
+}
 [hidden] {
   display: none !important;
 }

@@ -39,7 +39,7 @@ Từ bản 3.0.1, giao diện ứng dụng dùng tiếng Anh. Đóng cửa sổ 
 
 ## Quyền riêng tư và giới hạn
 
-PetMouse xử lý sự kiện chuột và thay đổi âm lượng ngay trên máy, không gửi dữ liệu đầu vào lên mạng. Nút ủng hộ mở Ko-fi bằng trình duyệt. Một số công cụ chụp màn hình vẫn có thể thấy pet, hãy tạm dừng nếu cần ẩn hoàn toàn. Con trỏ tùy chỉnh trên Mac dùng tính năng không công khai của WindowServer nên có thể bị ảnh hưởng khi cập nhật macOS.
+PetMouse xử lý sự kiện chuột và thay đổi âm lượng ngay trên máy, không gửi dữ liệu đầu vào lên mạng. Khi bạn mở cửa sổ, ứng dụng hỏi GitHub số phiên bản mới nhất. Nút ủng hộ mở Ko-fi bằng trình duyệt. Một số công cụ chụp màn hình vẫn có thể thấy pet, hãy tạm dừng nếu cần ẩn hoàn toàn. Con trỏ tùy chỉnh trên Mac dùng tính năng không công khai của WindowServer nên có thể bị ảnh hưởng khi cập nhật macOS.
 
 Khi chưa có thiết lập, ứng dụng thử đọc cài đặt 2.x. Bản mới lưu `preferences.json` trong `~/Library/Application Support/PetMouse` hoặc `%APPDATA%\PetMouse`. Chỉ nên bật tự khởi động cho một phiên bản.
 

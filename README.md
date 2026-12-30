@@ -39,7 +39,7 @@ The interface is in English. Closing the settings window keeps your pet running.
 
 ## Privacy and platform limits
 
-PetMouse uses local helpers to read pointer events and output volume changes. It stores settings locally and does not upload input data. The optional Ko-fi button opens your browser. Screen capture tools may still show the pet; pause it before sharing your screen. The custom cursor on Mac uses a private WindowServer feature that may change between OS versions.
+PetMouse uses local helpers to read pointer events and output volume changes. It stores settings locally and does not upload input data. When you open its window, it asks GitHub for the latest version number. The optional Ko-fi button opens your browser. Screen capture tools may still show the pet; pause it before sharing your screen. The custom cursor on Mac uses a private WindowServer feature that may change between OS versions.
 
 ## Build from source
 

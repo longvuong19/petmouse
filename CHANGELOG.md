@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.0
+
+- PetMouse now tells you about new versions when you open its window. **Restart** downloads the update, checks it, installs it and opens PetMouse again. **Later** hides the message until you quit and reopen PetMouse.
+
 ## 3.1.1
 
 - Windows: added an installer. It closes the running version, replaces it and keeps your settings. An older `PetMouse-win32-x64` folder that was running, or set to launch at login, goes to the Recycle Bin.

@@ -417,6 +417,10 @@ document.addEventListener("click", async (e) => {
     case "quit":
       api.send("quit");
       return;
+    case "updateRestart":
+    case "updateLater":
+      api.send(key);
+      return;
     case "pause":
       api.send("pause");
       return;
@@ -577,6 +581,7 @@ document.addEventListener("change", (e) => {
   if (e.target.type === "color") render();
 });
 document.addEventListener("keydown", (e) => {
+  if ($("#update").open) return;
   if (e.key === "Escape") go("home");
   if (
     page === "play" &&
@@ -607,6 +612,53 @@ document.addEventListener("drop", async (e) => {
   }
 });
 window.addEventListener("resize", redraw);
+$("#update").addEventListener("cancel", (e) => {
+  e.preventDefault();
+  api.send("updateLater");
+});
+function showUpdate(info) {
+  const box = $("#update");
+  if (!info) {
+    box.close();
+    return;
+  }
+  const { version, current, status, percent = 0 } = info;
+  const busy = status === "downloading" || status === "installing";
+  const text = {
+    available: `You have ${current}. Restart to update now. Your pet and settings stay the same.`,
+    downloading: `Downloading… ${percent}%`,
+    installing: "Restarting PetMouse…",
+    error:
+      info.message ??
+      "The update didn't finish. Check your internet connection, then try again.",
+  }[status];
+  // Keep the same buttons while the percentage changes, so clicks aren't lost.
+  if (box.dataset.status !== status) {
+    box.dataset.status = status;
+    box.innerHTML = `${cv(pet, "portrait")}<h2 id="update-title">${
+      status === "error"
+        ? "Couldn't update PetMouse"
+        : `PetMouse ${version} is available`
+    }</h2><p role="status"></p>${busy ? '<progress max="100"></progress>' : ""}<div class="row">${
+      btn(
+        "updateLater",
+        "Later",
+        "soft",
+        status === "installing" ? "disabled" : "",
+      ) +
+      btn(
+        "updateRestart",
+        status === "error" ? "Try again" : "Restart",
+        "gold",
+        busy ? "disabled" : "autofocus",
+      )
+    }</div>`;
+  }
+  box.querySelector("p").textContent = text;
+  if (status === "downloading") box.querySelector("progress").value = percent;
+  if (!box.open) box.showModal();
+  paint(box.querySelector("canvas"));
+}
 api.command(({ type, value }) => {
   if (type === "action") {
     current = moves[value];
@@ -616,6 +668,7 @@ api.command(({ type, value }) => {
     sound(pet, cfg.level * value);
   if (type === "gauge") cleanup?.gauge?.(value);
   if (type === "file") cleanup?.file?.(value);
+  if (type === "update") showUpdate(value);
 });
 api.state((next) => {
   const changed =
@@ -637,3 +690,4 @@ api.state((next) => {
 });
 render();
 animate();
+api.send("updateReady");

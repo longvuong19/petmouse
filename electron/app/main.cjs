@@ -8,6 +8,7 @@ const {
   dialog,
   globalShortcut,
   nativeImage,
+  net,
   powerMonitor,
   session,
   shell,
@@ -19,6 +20,7 @@ const { execFileSync, spawn } = require("node:child_process");
 const { createInterface } = require("node:readline");
 const mac = process.platform === "darwin";
 const watchPower = require("./power.cjs");
+const update = require("./update.cjs");
 const preview = process.argv.includes("--preview-only");
 if (preview)
   app.setPath(
@@ -63,6 +65,18 @@ let page = "home",
   recovery;
 let demoActive = false,
   login = false;
+const updater = update.createUpdater({
+  version,
+  platform: process.platform,
+  fetch: (url, options) => net.fetch(url, options),
+  temp: app.getPath("temp"),
+  notify: (value) => send(ui, "command", { type: "update", value }),
+  async install(item) {
+    save();
+    await (mac ? update.installMac : update.installWindows)(item);
+    app.quit();
+  },
+});
 const loginArgs = mac ? {} : { args: ["--tray"] };
 function load() {
   try {
@@ -385,6 +399,15 @@ function ipc() {
       case "quit":
         app.quit();
         break;
+      case "updateReady":
+        send(ui, "command", { type: "update", value: updater.state() });
+        break;
+      case "updateRestart":
+        updater.restart();
+        break;
+      case "updateLater":
+        updater.later();
+        break;
       case "page":
         page = value;
         drag = false;
@@ -519,6 +542,12 @@ async function launch() {
   });
   for (const event of ["focus", "blur", "move", "resize", "hide", "show"])
     ui.on(event, () => route());
+  if (app.isPackaged && !preview) {
+    ui.on("show", () => updater.check());
+    try {
+      update.tidy(app.getPath("temp"));
+    } catch {}
+  }
   for (const event of [
     "display-added",
     "display-removed",

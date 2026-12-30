@@ -7,6 +7,11 @@ import { samples } from "../app/voice.js";
 import { Motion } from "../app/motion.js";
 import { settings, fromWindows, preset } from "../app/settings.js";
 import watchPower from "../app/power.cjs";
+import update from "../app/update.cjs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 test("English labels keep existing pet IDs, pointer preferences and preset names", () => {
   assert.equal(pets[2].name, "Black Cat");
@@ -91,6 +96,94 @@ test("the pet comes back after sleep whatever order the events arrive in", (t) =
   assert.equal(other.away, true);
   mac.emit("unlock-screen");
   assert.equal(other.away, false);
+});
+
+const release = (body, tag = "v9.0.0") => ({
+  tag_name: tag,
+  assets: ["PetMouse-macOS-arm64.zip", "PetMouse-Windows-x64-Setup.exe"].map(
+    (name) => ({
+      name,
+      size: body.length,
+      digest: "sha256:" + createHash("sha256").update(body).digest("hex"),
+      browser_download_url: `https://github.com/longvuong19/petmouse/releases/download/${tag}/${name}`,
+    }),
+  ),
+});
+test("only a newer release from this repository with a checksum is offered", () => {
+  assert.ok(update.newer("v3.10.0", "3.9.9"));
+  for (const v of ["v3.2.0", "v3.1.9", "v4.0.0-beta", "", undefined])
+    assert.equal(update.newer(v, "3.2.0"), false);
+  const good = release(Buffer.from("app"));
+  assert.match(update.pick(good, "3.2.0", "win32").name, /Setup\.exe$/);
+  assert.match(update.pick(good, "3.2.0", "darwin").name, /macOS/);
+  for (const change of [
+    { digest: null },
+    { digest: "sha256:12" },
+    { browser_download_url: "https://example.com/PetMouse.zip" },
+  ]) {
+    const bad = release(Buffer.from("app"));
+    for (const file of bad.assets) Object.assign(file, change);
+    assert.equal(update.pick(bad, "3.2.0", "darwin"), null);
+  }
+});
+test("Later hides an update until the next launch and Restart installs only an intact file", async () => {
+  const body = Buffer.from("a new app".repeat(5000));
+  const temp = mkdtempSync(join(tmpdir(), "petmouse-test-"));
+  const launch = (served = body, offline = false) => {
+    const seen = [],
+      installed = [],
+      calls = [];
+    const updater = update.createUpdater({
+      version: "3.2.0",
+      platform: "darwin",
+      temp,
+      fetch: async (url) => {
+        calls.push(url);
+        if (offline) throw Error("offline");
+        return new Response(
+          url.includes("api.github.com")
+            ? JSON.stringify(release(body))
+            : served,
+        );
+      },
+      notify: (s) => seen.push(s && s.status),
+      install: async (item) => installed.push(readFileSync(item.path)),
+    });
+    return { updater, seen, installed, calls };
+  };
+  const first = launch();
+  await first.updater.check();
+  assert.deepEqual(first.seen, ["available"]);
+  first.updater.later();
+  await first.updater.check();
+  await first.updater.restart();
+  assert.deepEqual(first.seen, ["available", null]);
+  assert.equal(first.calls.length, 1);
+  const next = launch();
+  await next.updater.check();
+  assert.equal(next.updater.state().version, "9.0.0");
+  await next.updater.restart();
+  assert.equal(next.seen.at(-1), "installing");
+  assert.deepEqual(next.installed, [body]);
+  const before = readdirSync(temp).length;
+  for (const served of [Buffer.alloc(body.length), body.subarray(1)]) {
+    const damaged = launch(served);
+    await damaged.updater.check();
+    await damaged.updater.restart();
+    assert.equal(damaged.seen.at(-1), "error");
+    assert.equal(damaged.installed.length, 0);
+  }
+  assert.equal(readdirSync(temp).length, before);
+  const cancelled = launch();
+  await cancelled.updater.check();
+  const running = cancelled.updater.restart();
+  cancelled.updater.later();
+  await running;
+  assert.equal(cancelled.seen.at(-1), null);
+  assert.equal(cancelled.installed.length, 0);
+  const offline = launch(body, true);
+  await offline.updater.check();
+  assert.deepEqual(offline.seen, []);
 });
 
 test("Silver Tabby has a stable ID and uses the cat voice and gait", () => {
