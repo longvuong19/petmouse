@@ -17,12 +17,12 @@ Chọn một thú cưng đi theo con trỏ. Rê chậm để pet đi bộ, lư�
 
 ## Tải ứng dụng
 
-[**macOS · Apple Silicon**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-Windows-x64.zip) · [Tất cả phiên bản](https://github.com/longvuong19/petmouse/releases)
+[**macOS · Apple Silicon**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-Windows-x64-Setup.exe) · [Tất cả phiên bản](https://github.com/longvuong19/petmouse/releases)
 
-Thoát hẳn phiên bản cũ từ menu cạnh đồng hồ trước khi mở bản mới. Không cần cài riêng Node.js hoặc .NET.
+Không cần cài riêng Node.js hoặc .NET.
 
-- **Mac:** giải nén và chuyển `PetMouse.app` vào Applications. Bản Mac ký ad hoc, chưa được Apple công chứng.
-- **Windows:** giải nén **toàn bộ thư mục**, sau đó mở `PetMouse.exe` bên trong. Bản Windows chưa ký số, được biên dịch trên Mac và cần chạy thử trên Windows.
+- **Mac:** thoát phiên bản cũ từ thanh menu, giải nén, chuyển `PetMouse.app` vào Applications và chọn **Thay thế** nếu được hỏi. Bản Mac ký ad hoc, chưa được Apple công chứng.
+- **Windows:** chạy `PetMouse-Windows-x64-Setup.exe`. Bộ cài tự đóng và thay thế phiên bản cũ, giữ nguyên cài đặt. Bộ cài chưa ký số nên Windows có thể hiện cảnh báo. Bản ZIP không cần cài có ở trang phát hành; hãy giải nén **toàn bộ thư mục** trước khi mở `PetMouse.exe`.
 
 Từ bản 3.0.1, giao diện ứng dụng dùng tiếng Anh. Đóng cửa sổ cài đặt chỉ ẩn cửa sổ. Nhấn **Option + Shift + P** trên Mac hoặc **Alt + Shift + P** trên Windows để tạm dừng hoặc tiếp tục. Muốn thoát hẳn, chọn **Quit PetMouse** trong menu cạnh đồng hồ.
 
@@ -45,7 +45,7 @@ Khi chưa có thiết lập, ứng dụng thử đọc cài đặt 2.x. Bản m�
 
 ## Build từ mã nguồn
 
-Cần Node.js 22.12+ và npm. Để biên dịch cầu nối macOS cần Mac Apple Silicon và Xcode Command Line Tools. Cầu nối Windows cần .NET SDK 10. Giữ cả thư mục `Sources/PetMouse/` và `Windows/` vì các cầu nối dùng lại một phần mã nguồn native.
+Cần Node.js 22.12+ và npm. Để biên dịch cầu nối macOS cần Mac Apple Silicon và Xcode Command Line Tools. Cầu nối Windows cần .NET SDK 10, đóng gói cho Windows cần NSIS (`makensis`). Giữ cả thư mục `Sources/PetMouse/` và `Windows/` vì các cầu nối dùng lại một phần mã nguồn native.
 
 ```sh
 cd electron

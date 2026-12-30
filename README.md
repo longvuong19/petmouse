@@ -17,12 +17,12 @@ Pick a pet to follow your cursor. Move slowly and it walks, flick the mouse and 
 
 ## Download
 
-[**macOS · Apple Silicon**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-Windows-x64.zip) · [All releases](https://github.com/longvuong19/petmouse/releases)
+[**macOS · Apple Silicon**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-macOS-arm64.zip) · [**Windows · x64**](https://github.com/longvuong19/petmouse/releases/latest/download/PetMouse-Windows-x64-Setup.exe) · [All releases](https://github.com/longvuong19/petmouse/releases)
 
-Quit earlier versions from the menu bar or system tray first. No separate installation of Node.js or .NET is needed.
+No separate installation of Node.js or .NET is needed.
 
-- **Mac:** unzip and move `PetMouse.app` to Applications. The app is ad hoc signed, not notarized by Apple.
-- **Windows:** extract the **entire folder** and launch `PetMouse.exe` inside it. The executable is unsigned. The Windows build is cross-compiled on macOS and needs testing on Windows.
+- **Mac:** quit any earlier version from the menu bar, unzip, move `PetMouse.app` to Applications and choose **Replace** if asked. The app is ad hoc signed, not notarized by Apple.
+- **Windows:** run `PetMouse-Windows-x64-Setup.exe`. It closes and replaces an earlier version and keeps your settings. The installer is unsigned, so Windows may show a warning. A portable ZIP is on the releases page; extract the **entire folder** before launching `PetMouse.exe`.
 
 The interface is in English. Closing the settings window keeps your pet running. Press **Option + Shift + P** on Mac or **Alt + Shift + P** on Windows to pause or resume. To quit, choose **Quit PetMouse** from the tray menu.
 
@@ -43,7 +43,7 @@ PetMouse uses local helpers to read pointer events and output volume changes. It
 
 ## Build from source
 
-Use Node.js 22.12+ with npm. The Mac helper needs an Apple Silicon Mac and Xcode Command Line Tools. The Windows helper needs .NET SDK 10. Keep the whole repository: the bridges reuse source files from both native editions.
+Use Node.js 22.12+ with npm. The Mac helper needs an Apple Silicon Mac and Xcode Command Line Tools. The Windows helper needs .NET SDK 10, and packaging for Windows needs NSIS (`makensis`). Keep the whole repository: the bridges reuse source files from both native editions.
 
 ```sh
 cd electron

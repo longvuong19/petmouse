@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 3.1.1
 
+- Windows: added an installer. It closes the running version, replaces it and keeps your settings. An older `PetMouse-win32-x64` folder that was running, or set to launch at login, goes to the Recycle Bin.
 - Windows: the pet and cursor now come back after the computer sleeps or locks. PetMouse restarts its input helper and puts the pet back on top of other windows.
 
 ## 3.1.0

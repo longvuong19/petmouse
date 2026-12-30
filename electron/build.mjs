@@ -45,6 +45,22 @@ function notices() {
     return dest;
   });
 }
+// NSIS also runs on macOS and Linux, so CI can cross-build the installer.
+function installer(folder) {
+  const { version } = JSON.parse(readFileSync("app/package.json", "utf8"));
+  const defines = {
+    VERSION: version,
+    SOURCE: folder,
+    ICON: resolve("../Windows/PetMouse.ico"),
+    OUT: join(out, "PetMouse-Windows-x64-Setup.exe"),
+  };
+  run("makensis", [
+    "-V2",
+    "-WX",
+    ...Object.entries(defines).map(([k, v]) => `-D${k}=${v}`),
+    resolve("installer/PetMouse.nsi"),
+  ]);
+}
 async function build(platform) {
   const mac = platform === "darwin";
   if (!mac && platform !== "win32")
@@ -142,6 +158,7 @@ async function build(platform) {
     run("zip", ["-q", "-r", zip, basename(folder)], out);
     renameSync(zip, join(out, basename(zip)));
   }
+  if (!mac) installer(folder);
 }
 for (const platform of target === "all"
   ? ["darwin", "win32"]
