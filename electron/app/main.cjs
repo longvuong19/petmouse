@@ -532,6 +532,8 @@ async function launch() {
     visibleOnFullScreen: true,
     skipTransformProcessType: true,
   });
+  // Otherwise Mission Control lists the overlay as an empty window.
+  if (mac) overlay.setHiddenInMissionControl(true);
   overlay.setContentProtection(!config.marker.capture);
   ui.on("close", (e) => {
     if (!closing) {

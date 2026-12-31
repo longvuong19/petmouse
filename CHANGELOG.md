@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.2
+
+- macOS: Mission Control no longer shows an empty PetMouse window. The pet hides while it is open and comes back when you close it.
+
 ## 3.2.1
 
 - The system's resize arrows now appear when you resize a window from its edges or corners, or drag a column or split view divider. The dot or paw comes back when you move away.
