@@ -183,7 +183,16 @@ extension Marker {
 
 final class DesktopPointer {
   private let dot = DotView(frame: NSRect(x: 0, y: 0, width: 48, height: 48))
-  private lazy var panel = OverlayPanel(view: dot, abovePet: true)
+  // Moving, showing or ordering out a window under the pointer can make macOS drop the
+  // cursor another app has set, such as a resize arrow. Keep one still panel that covers
+  // the screen, and only move or hide the dot inside it.
+  private lazy var panel: OverlayPanel = {
+    let canvas = NSView(frame: dot.bounds)
+    canvas.wantsLayer = true
+    dot.isHidden = true
+    canvas.addSubview(dot)
+    return OverlayPanel(view: canvas, abovePet: true)
+  }()
   private var ownsHide = false
   private var backgroundEnabled = false
   private var initialized = false
@@ -234,7 +243,7 @@ final class DesktopPointer {
       keepsNative = marker.keeps(NativeCursor.kind(of: NSCursor.currentSystem))
     }
     if keepsNative {
-      restore()
+      stepAside()
       return
     }
     guard backgroundEnabled || NSApp.isActive else {
@@ -243,12 +252,19 @@ final class DesktopPointer {
     }
     dot.pressed = pressed
     lastPoint = point
-    let origin = CGPoint(x: point.x - dot.bounds.midX, y: point.y - dot.bounds.midY)
-    if panel.frame.origin != origin { panel.setFrameOrigin(origin) }
+    if let screen = NSScreen.screens.first(where: { NSMouseInRect(point, $0.frame, false) }),
+      panel.frame != screen.frame
+    {
+      panel.setFrame(screen.frame, display: false)
+    }
+    let origin = CGPoint(
+      x: point.x - panel.frame.minX - dot.bounds.midX,
+      y: point.y - panel.frame.minY - dot.bounds.midY)
+    if dot.frame.origin != origin { dot.setFrameOrigin(origin) }
     // A background process may get a success result while WindowServer is
     // still showing the native arrow. Never draw a second pointer over it.
     if Self.visible?() == 1 {
-      if panel.isVisible { panel.orderOut(nil) }
+      dot.isHidden = true
       if now < nextRetry { return }
       releaseHide()
     }
@@ -257,6 +273,7 @@ final class DesktopPointer {
       nextRetry = now + 0.10
     }
     guard ownsHide, Self.visible?() != 1 else { return }
+    dot.isHidden = false
     if !panel.isVisible {
       panel.orderFrontRegardless()
       panel.displayIfNeeded()
@@ -268,19 +285,26 @@ final class DesktopPointer {
     if CGDisplayShowCursor(CGMainDisplayID()) == .success { ownsHide = false }
   }
 
-  func restore() {
+  // Give way to a system cursor without touching the panel.
+  private func stepAside() {
     nextRetry = 0
     releaseHide()
+    dot.isHidden = true
+  }
+
+  func restore() {
+    stepAside()
     if panel.isVisible { panel.orderOut(nil) }
   }
 
   func verify(visible: Bool, above: NSWindow.Level) {
-    precondition(panel.isVisible == visible && ownsHide == visible)
+    precondition((panel.isVisible && !dot.isHidden) == visible && ownsHide == visible)
     precondition(
       (panel.level.rawValue > above.rawValue) == dot.marker.inFront && panel.ignoresMouseEvents)
     if visible {
       precondition(
-        abs(panel.frame.midX - lastPoint.x) < 2 && abs(panel.frame.midY - lastPoint.y) < 2)
+        abs(panel.frame.minX + dot.frame.midX - lastPoint.x) < 2
+          && abs(panel.frame.minY + dot.frame.midY - lastPoint.y) < 2)
     }
     if let systemVisible = Self.visible?() {
       // Another application can legitimately hide the cursor (e.g. while typing).

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.3
+
+- macOS: resize arrows now appear and stay at the edges of real windows. Moving the dot no longer makes macOS drop the arrow.
+
 ## 3.2.2
 
 - macOS: Mission Control no longer shows an empty PetMouse window. The pet hides while it is open and comes back when you close it.
