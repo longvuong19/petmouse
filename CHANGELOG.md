@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.2.1
+
+- The system's resize arrows now appear when you resize a window from its edges or corners, or drag a column or split view divider. The dot or paw comes back when you move away.
+
 ## 3.2.0
 
 - PetMouse now tells you about new versions when you open its window. **Restart** downloads the update, checks it, installs it and opens PetMouse again. **Later** hides the message until you quit and reopen PetMouse.

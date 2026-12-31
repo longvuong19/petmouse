@@ -118,12 +118,15 @@ sealed class DesktopPointer : IDisposable
     [DllImport("user32")] static extern nint LoadCursorW(nint instance, nint id);
     [DllImport("user32")] static extern bool DrawIconEx(nint dc, int x, int y, nint icon,
         int width, int height, uint step, nint brush, uint flags);
-    readonly nint text = LoadCursorW(0, 32513);
+    enum Kind { Other, Text, Resize }
+    // IDC_IBEAM, then IDC_SIZENWSE, IDC_SIZENESW, IDC_SIZEWE and IDC_SIZENS.
+    readonly (nint handle, Kind kind)[] known = [.. new[] { 32513, 32642, 32643, 32644, 32645 }
+        .Select(id => (LoadCursorW(0, id), id == 32513 ? Kind.Text : Kind.Resize)).Where(c => c.Item1 != 0)];
     nint lastCursor;
-    bool isText;
-    byte[]? beamPixels;
+    Kind lastKind;
+    (byte[] pixels, Kind kind)[]? drawings;
 
-    // Some editors use a private copy of IDC_IBEAM instead of its shared handle.
+    // Some apps use a private copy of a system cursor instead of its shared handle.
     // Only render a cursor when its handle changes. No screen pixels are read.
     static byte[]? CursorPixels(nint handle)
     {
@@ -146,16 +149,23 @@ sealed class DesktopPointer : IDisposable
         return pixels;
     }
 
-    bool IsTextCursor(nint handle)
+    Kind KindOf(nint handle)
     {
-        if (handle == 0 || text == 0) return false;
-        if (handle == lastCursor) return isText;
+        if (handle == 0) return Kind.Other;
+        if (handle == lastCursor) return lastKind;
         lastCursor = handle;
-        if (handle == text) return isText = true;
-        beamPixels ??= CursorPixels(text);
-        return isText = beamPixels != null && CursorPixels(handle) is { } pixels
-            && pixels.AsSpan().SequenceEqual(beamPixels);
+        foreach (var cursor in known) if (cursor.handle == handle) return lastKind = cursor.kind;
+        drawings ??= [.. known.Select(c => (CursorPixels(c.handle), c.kind)).Where(c => c.Item1 != null).Select(c => (c.Item1!, c.kind))];
+        if (CursorPixels(handle) is { } pixels)
+            foreach (var drawing in drawings) if (pixels.AsSpan().SequenceEqual(drawing.pixels)) return lastKind = drawing.kind;
+        return lastKind = Kind.Other;
     }
+    bool KeepsNative(nint handle, bool overText) => KindOf(handle) switch
+    {
+        Kind.Text => !overText,
+        Kind.Resize => true,
+        _ => false,
+    };
     readonly Layer layer = new();
     readonly bool ready = MagInitialize();
     bool hidden;
@@ -201,7 +211,7 @@ sealed class DesktopPointer : IDisposable
     public void Follow(Point pos, double scale, bool down, Settings s)
     {
         var info = new Info { size = Marshal.SizeOf<Info>() };
-        if (!ready || s.Pointer == Marker.Native || !GetCursorInfo(ref info) || (!s.OverText && IsTextCursor(info.handle))
+        if (!ready || s.Pointer == Marker.Native || !GetCursorInfo(ref info) || KeepsNative(info.handle, s.OverText)
           || (info.flags & 2) != 0) { Restore(); return; }
         if (!Protect()) { Restore(); return; }
         var key = (s.Pointer, s.Diameter, s.Color, s.Capture, down, scale);

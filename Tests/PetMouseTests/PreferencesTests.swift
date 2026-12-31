@@ -5,10 +5,25 @@ import XCTest
 
 final class PreferencesTests: XCTestCase {
   func testNativeCursorsRecognizeWindowServerCopies() throws {
-    let expected: [(NSCursor, NativeCursor?)] = [
+    var expected: [(NSCursor, NativeCursor?)] = [
       (.iBeam, .text), (.iBeamCursorForVerticalLayout, .text), (.pointingHand, .hand),
       (.arrow, nil), (.crosshair, nil), (.openHand, nil), (.closedHand, nil),
+      (.operationNotAllowed, nil), (.contextualMenu, nil), (.dragCopy, nil),
     ]
+    let resize = NativeCursor.resizeCursors
+    XCTAssertEqual(resize.count, 10)
+    expected += resize.map { ($0, .resize) }
+    if #available(macOS 15, *) {
+      let positions: [NSCursor.FrameResizePosition] = [
+        .top, .left, .bottom, .right, .topLeft, .topRight, .bottomLeft, .bottomRight,
+      ]
+      for position in positions {
+        for directions in [NSCursor.FrameResizeDirection.Set.all, .inward, .outward] {
+          expected.append((.frameResize(position: position, directions: directions), .resize))
+        }
+      }
+      expected += [(.columnResize, .resize), (.rowResize, .resize), (.zoomIn, nil), (.zoomOut, nil)]
+    }
     for (original, kind) in expected {
       let data = try XCTUnwrap(original.image.tiffRepresentation)
       let image = try XCTUnwrap(NSImage(data: data))
@@ -28,6 +43,7 @@ final class PreferencesTests: XCTestCase {
     XCTAssertFalse(marker.keeps(.text))
     XCTAssertTrue(marker.keeps(.hand))
     XCTAssertTrue(marker.keeps(.capture))
+    XCTAssertTrue(marker.keeps(.resize))
     marker.useHandCursor = false
     marker.useCaptureCursor = false
     let next = try JSONDecoder().decode(Marker.self, from: JSONEncoder().encode(marker))

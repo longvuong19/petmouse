@@ -73,13 +73,38 @@ private final class DotView: NSView {
 // WindowServer returns fresh NSCursor objects, including for standard cursors.
 // Compare a small alpha mask, not object identity or a full multi-scale TIFF.
 enum NativeCursor {
-  case text, hand, capture
+  case text, hand, capture, resize
 
   private typealias Reference = (kind: NativeCursor, mask: [UInt8])
   private static let beams = [NSCursor.iBeam, NSCursor.iBeamCursorForVerticalLayout]
   private static let hands = references(.hand, [NSCursor.pointingHand.image])
   private static let centred =
     references(.text, beams.map(\.image)) + references(.capture, captureImages)
+    + references(.resize, resizeCursors.map(\.image))
+
+  // Arrows for window edges and corners, then for columns, rows and split views.
+  // One-way arrows at a window's size limit are close enough to match the two-way ones.
+  static let resizeCursors: [NSCursor] = {
+    var cursors: [NSCursor] = [
+      .resizeLeftRight, .resizeUpDown, .resizeLeft, .resizeRight, .resizeUp, .resizeDown,
+    ]
+    if #available(macOS 15, *) {
+      cursors += [.top, .left, .topLeft, .topRight].map {
+        .frameResize(position: $0, directions: .all)
+      }
+    } else {
+      // No public names before macOS 15; skip any that are missing.
+      cursors += [
+        "_windowResizeNorthSouthCursor", "_windowResizeEastWestCursor",
+        "_windowResizeNorthWestSouthEastCursor", "_windowResizeNorthEastSouthWestCursor",
+      ].compactMap {
+        let name = NSSelectorFromString($0)
+        guard NSCursor.responds(to: name) else { return nil }
+        return NSCursor.perform(name)?.takeUnretainedValue() as? NSCursor
+      }
+    }
+    return cursors
+  }()
 
   // CleanShot X draws its own crosshair, so read the artwork from the installed app.
   static let captureImages: [NSImage] = {
@@ -150,6 +175,7 @@ extension Marker {
     case .text: return useTextCursor
     case .hand: return useHandCursor
     case .capture: return useCaptureCursor
+    case .resize: return true
     case nil: return false
     }
   }
@@ -203,15 +229,13 @@ final class DesktopPointer {
   func follow(_ point: CGPoint, pressed: Bool) {
     let now = ProcessInfo.processInfo.systemUptime
     let marker = dot.marker
-    if marker.useTextCursor || marker.useHandCursor || marker.useCaptureCursor {
-      if now >= checkCursorAt {
-        checkCursorAt = now + 1.0 / 60
-        keepsNative = marker.keeps(NativeCursor.kind(of: NSCursor.currentSystem))
-      }
-      if keepsNative {
-        restore()
-        return
-      }
+    if now >= checkCursorAt {
+      checkCursorAt = now + 1.0 / 60
+      keepsNative = marker.keeps(NativeCursor.kind(of: NSCursor.currentSystem))
+    }
+    if keepsNative {
+      restore()
+      return
     }
     guard backgroundEnabled || NSApp.isActive else {
       restore()
